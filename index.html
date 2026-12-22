@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ashfall — PvP Arena</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/phaser.js"></script>
+  <script type="module" src="/game.js"></script>
+</head>
+<body>
+  <div id="world"></div>
+  <canvas id="battle" hidden></canvas>
+  <div id="hud" hidden>
+    <div id="health"><div></div><b></b><div></div></div>
+    <div id="aim">+</div>
+    <div id="combo"></div>
+    <div id="escape" hidden>Shift · Break combo</div>
+    <div id="prompt"></div>
+    <div id="bar"></div>
+  </div>
+  <div id="shade"></div>
+  <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="swords" viewBox="0 0 24 24"><path d="M3 3l4 1 12 13-2 2L4 7zM15 20l5-5m-2 3 4 4M14 8l4-4 4-1-1 4-5 5m-6 2-4 5-2-2 4-5m-5 3 6 6m-4-3-4 4"/></symbol>
+    <symbol id="door" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5M15 12H2M14 3h7v18h-7"/></symbol>
+  </svg>
+  <header>
+    <span id="status" role="status">Connecting</span>
+    <nav>
+      <button id="help"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8"/></svg>Controls</button>
+      <button id="sound" aria-label="Toggle sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+      <button id="leave" hidden>Leave</button>
+    </nav>
+  </header>
+  <main>
+    <div id="brand">
+      <svg viewBox="0 0 200 72" class="crest" fill="currentColor">
+        <path d="M100 0l7 21-7 41-7-41zm-7 40L74 19 26 14l20 11 29 3 19 18zm2 10L73 32l-25-3 15 9 11 1 22 16zm12-10 19-21 48-5-20 11-29 3-19 18zm-2 10 22-18 25-3-15 9-11 1-22 16zM69 44l11 1 18 16 2 9 2-9 18-16 11-1-31 28z"/>
+      </svg>
+      <h1>Ashfall</h1>
+      <div class="subtitle">PvP Arena</div>
+    </div>
+    <section id="menu">
+      <button id="create" class="primary" disabled><svg><use href="#swords"/></svg>Create Room</button>
+      <button id="join" disabled><svg><use href="#door"/></svg>Join Room</button>
+    </section>
+    <form id="entry" hidden>
+      <label for="code">Private room code</label>
+      <input id="code" required pattern="[a-fA-F0-9]{8}" maxlength="8" placeholder="8-digit code" autocomplete="off">
+      <button class="primary">Join Duel</button>
+      <button type="button" id="back" class="plain">Back</button>
+    </form>
+    <section id="waiting" hidden>
+      <p>Share your room code</p>
+      <button id="copy" title="Copy room code"><strong></strong>Copy</button>
+      <p>Waiting for opponent…</p>
+      <button id="cancel" class="plain">Cancel</button>
+    </section>
+    <p id="notice" role="alert"></p>
+  </main>
+  <footer>Online <i></i> 1v1 <i></i> Private rooms</footer>
+  <section id="result" hidden>
+    <h2></h2>
+    <button class="primary" id="rematch">Rematch</button>
+    <button id="exit">Return to Lobby</button>
+  </section>
+  <dialog id="loadout">
+    <h2>Swordmaster</h2>
+    <p>Assign six skills. Choosing an equipped skill swaps its slot.</p>
+    <div id="slots"></div>
+    <button id="ready" class="primary">Ready</button>
+    <button id="quit" class="plain">Leave room</button>
+  </dialog>
+  <dialog id="controls">
+    <button id="close" aria-label="Close">×</button>
+    <h2>Arena Controls</h2>
+    <p><kbd>W A S D</kbd> Move relative to the camera</p>
+    <p><kbd>Mouse</kbd> Look and aim · Esc frees cursor</p>
+    <p><kbd>Left click</kbd> Chain a cut, rising slash and finisher</p>
+    <p><kbd>Right click</kbd> Parry one melee hit for 0.32s. Equipped Riposte counters automatically when ready.</p>
+    <p><kbd>Space</kbd> Jump · steer with WASD</p>
+    <p><kbd>Shift</kbd> Dodge in movement direction, even while stunned or launched, when ready.</p>
+    <small>Launch your rival with Cyclone Slash or Skybreaker. Melee hits can juggle a falling rival twice before landing.</small>
+    <p><kbd>1 – 6</kbd> Ready skills interrupt normal attacks</p>
+    <small>Click the arena to capture the mouse. Aim toward your rival before attacking. Win by knockout or by having more health after 90 seconds. Controls do not pause a duel.</small>
+  </dialog>
+</body>
+</html>
