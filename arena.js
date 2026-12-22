@@ -371,7 +371,7 @@ function knight(scene,index) {
   const target=new T.Quaternion()
   const ease=T.MathUtils.smoothstep
   let snapshot, received, linked=false
-  return (p,projectile,cyclone,t) => {
+  return (p,projectiles,cyclone,t) => {
     const id=p.action
     const skill=moves[id]
     const roll=id==='roll'
@@ -418,12 +418,13 @@ function knight(scene,index) {
     if (skill && !roll) {
       const guarding=id==='guard' || id==='parry' || id==='deflect'
       const flurry=id==='flurry'
+      const rapid=id==='hacking' || id==='infinity'
       const heavy=id==='cleave'
       const combo=p.combo
       const overhead=heavy || (id==='slash' && combo===3)
       const backhand=id==='slash' && combo===2
-      const beat=flurry ? Math.min(1,(elapsed-.18*Math.min(2,Math.floor(elapsed/.18)))/.18) : phase
-      const drive=heavy ? ease(beat,.43,.81) : ease(beat,.12,flurry ? .8 : .51)
+      const beat=flurry || rapid ? Math.min(1,(elapsed-.18*Math.min(2,Math.floor(elapsed/.18)))/.18) : phase
+      const drive=heavy ? ease(beat,.43,.81) : ease(beat,.12,flurry || rapid ? .8 : .51)
       const chained=id==='slash' && linked
       const weight=(chained ? 1 : ease(phase,0,.13))*(p.queuedSlash ? 1 : 1-ease(phase,.69,1))
       const side=backhand ? -1 : 1
@@ -433,7 +434,7 @@ function knight(scene,index) {
       let twist=sweep*.64
       let reach=1.28+pitch*.57
       let lean=-.32*drive
-      if (flurry) {
+      if (flurry || rapid) {
         const strike=Math.min(2,Math.floor(elapsed/.18))
         const thrust=Math.sin(beat*Math.PI)
         yaw=(strike-1)*.49*(1-thrust)+.16
@@ -470,7 +471,7 @@ function knight(scene,index) {
         reach=.67+release*1.62
         lean=-.41+release*.57
         arms[0].rotation.z-=weight*.82
-      } else if (id==='wave') {
+      } else if (id==='wave' || id==='crescent') {
         const release=ease(phase,.08,.34)
         pitch=.13
         yaw=1.85-release*3.3
@@ -490,13 +491,13 @@ function knight(scene,index) {
         pitch=1.02
         reach=1.16
         lean=-.13
-      } else if (id==='charge') {
+      } else if (id==='charge' || id==='thrust' || id==='luring') {
         twist=.34
         reach=1.75
         pitch=.04
         yaw=.08
         lean=-.55
-      } else if (id==='spin') {
+      } else if (id==='spin' || id==='halfmoon') {
         const release=ease(phase,.07,.34)
         twist=.88-1.85*release
         reach=1.5
@@ -538,7 +539,7 @@ function knight(scene,index) {
       target.multiply(bladeRotation.setFromEuler(bladeAngles))
       sword.quaternion.slerp(target,weight)
     }
-    effects(p,projectile,cyclone,t,phase)
+    effects(p,projectiles,cyclone,t,phase)
   }
 }
 
@@ -558,10 +559,10 @@ export function createArena(canvas) {
   window.addEventListener('resize',resize)
   function draw(game,seat,yaw,pitch,t) {
     models.forEach((drawModel,i)=>{
-      const moon=game.waves.find(w=>w.i===i && w.id==='wave')
-      const cyclone=game.waves.find(w=>w.i===i && w.id==='cyclone')
+      const projectiles=game.waves.filter(w=>w.i===i)
+      const cyclone=projectiles.find(w=>w.id==='cyclone')
       const rival=game.players[1-i]
-      drawModel(game.players[i],moon,cyclone || (rival.cycloneTime ? rival : null),t)
+      drawModel(game.players[i],projectiles,cyclone || (rival.cycloneTime ? rival : null),t)
     })
     const me=game.players[seat]
     const distance=6.4*Math.cos(pitch)

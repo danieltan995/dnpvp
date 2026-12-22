@@ -1,13 +1,20 @@
 export const skills = {
-  flurry: { name: 'Triple Fang', info: 'Three advancing cuts', cd: 5, duration: .66, damage: 6, range: 3.1, hits: 3, speed: 3 },
+  flurry: { name: 'Triple Slash', info: 'Three quick advancing cuts', cd: 5, duration: .66, damage: 6, range: 3.1, hits: 3, speed: 3 },
   rise: { name: 'Skybreaker', info: 'Launch into an aerial combo', cd: 6, duration: .4, damage: 12, range: 3, lift: 9 },
-  charge: { name: 'Flash Drive', info: 'Rush forward and thrust', cd: 7, duration: .45, damage: 16, range: 2.8, speed: 18, delay: .29 },
+  charge: { name: 'Frenzied Charge', info: 'Rush forward and strike through your rival', cd: 7, duration: .45, damage: 16, range: 2.8, speed: 18, delay: .29 },
   spin: { name: 'Eclipse', info: 'Knock back nearby enemies', cd: 8, duration: .55, damage: 13, range: 4, radial: true, push: 18 },
-  wave: { name: 'Moon Arc', info: 'Fire a ranged crescent', cd: 5, duration: .42, damage: 12, range: 20, projectile: 23 },
-  guard: { name: 'Riposte', info: 'Counter stance (0.7s) or auto-counter on parry', cd: 8, duration: .7 },
-  storm: { name: 'Blade Storm', info: 'Five spinning cuts', cd: 12, duration: 1, damage: 5, range: 3.6, hits: 5, radial: true },
+  wave: { name: 'Moonlight Splitter', info: 'Launch a crescent wave of sword energy', cd: 5, duration: .42, damage: 12, range: 20, projectile: 23 },
+  guard: { name: 'Parry Stance', info: 'Brace to parry and counter one melee strike', cd: 8, duration: .7 },
+  storm: { name: 'Blade Storm', info: 'Fire five blasts; the final blast launches your rival', cd: 28, duration: 1.1, damage: 12, range: 18, projectile: 20, hits: 5, lift: 8, push: 0, ultimate: true },
   cleave: { name: 'Sundering Edge', info: 'Heavy delayed knockback', cd: 9, duration: .8, damage: 25, range: 4.5, delay: .51, push: 22 },
-  cyclone: { name: 'Cyclone Slash', info: 'Send a tornado straight ahead to launch your rival', cd: 10, duration: .48, delay: .16, damage: 10, range: 18, projectile: 12, lift: 10.5, push: 0 }
+  cyclone: { name: 'Cyclone Slash', info: 'Send a tornado straight ahead to launch your rival', cd: 10, duration: .48, delay: .16, damage: 10, range: 18, projectile: 12, lift: 10.5, push: 0 },
+  thrust: { name: 'Forward Thrust', info: 'Feint back, then lunge with a piercing strike', cd: 8, duration: .52, delay: .17, damage: 14, range: 4.5, speed: 8, push: 4 },
+  hacking: { name: 'Hacking Stance', info: 'Commit to a rapid multi-cut sword combo', cd: 14, duration: 1.05, delay: .08, damage: 5, range: 3.6, hits: 5, speed: 1.5 },
+  shout: { name: 'Courageous Shout', info: 'Rally to empower your attacks for 6 seconds', cd: 20, duration: .45, buff: 6 },
+  crescent: { name: 'Crescent Cleave', info: 'Send three sword waves fanning forward', cd: 16, duration: .68, delay: .2, damage: 6, range: 18, projectile: 18, shots: 3, spread: .14 },
+  luring: { name: 'Luring Slice', info: 'Slash and pull your rival toward you', cd: 12, duration: .55, delay: .16, damage: 12, range: 6, pull: 10 },
+  halfmoon: { name: 'Halfmoon Slash', info: 'Sweep a broad 180-degree arc in front', cd: 14, duration: .78, delay: .34, damage: 20, range: 5.8, push: 12, arc: true },
+  infinity: { name: 'Infinity Edge', info: 'Rush through a relentless five-hit sword combo', cd: 28, duration: 1.35, delay: .12, damage: 18, range: 4.8, hits: 5, speed: 5, push: 3, ultimate: true }
 }
 export const defaults = Object.keys(skills).slice(0, 6)
 export const valid = slots => Array.isArray(slots) && slots.length === 6 && new Set(slots).size === 6 &&
@@ -32,7 +39,7 @@ export function round(loadouts = [defaults, defaults]) {
       hp: 100, stun: 0, cooldown: {}, action: '', elapsed: 0, strikes: 0,
       speed: 0, strafe: 0, forward: 0, jumping: false,
       hits: 0, combo: 0, chain: 0, queuedSlash: false,
-      streak: 0, streakTime: 0, juggles: 0, cycloneTime: 0
+      streak: 0, streakTime: 0, juggles: 0, cycloneTime: 0, damageBuff: 0
     }))
   }
 }
@@ -59,14 +66,14 @@ function hit(p, foe, move) {
   p.streak++
   p.streakTime = 1.15
   foe.streak = foe.streakTime = 0
-  foe.hp = Math.max(0, foe.hp - move.damage * (move.damageScale ?? skillDamageScale))
+  foe.hp = Math.max(0, foe.hp - move.damage * (move.damageScale ?? skillDamageScale) * (p.damageBuff ? 1.25 : 1))
   foe.action = ''
   foe.jumping = false
   foe.strafe = foe.forward = 0
   foe.queuedSlash = false
   foe.stun = move.lift ? .55 : .16
   foe.yaw = Math.atan2(p.x - foe.x, foe.z - p.z)
-  foe.speed = -(move.push ?? 3)
+  foe.speed = move.pull ?? -(move.push ?? 3)
   if (move === skills.cyclone) foe.cycloneTime = .65
   if (move.lift) {
     foe.vy = move.lift
@@ -92,6 +99,7 @@ export function step(game, inputs, dt) {
     p.streakTime = Math.max(0, p.streakTime - dt)
     if (!p.streakTime) p.streak = 0
     p.cycloneTime = Math.max(0, p.cycloneTime - dt)
+    p.damageBuff = Math.max(0, p.damageBuff - dt)
     p.stun = Math.max(0, p.stun - dt)
     p.y = Math.max(0, p.y + p.vy * dt)
     p.vy = p.y ? p.vy - 22 * dt : 0
@@ -131,6 +139,7 @@ export function step(game, inputs, dt) {
         p.elapsed = p.strikes = 0
         p.speed = move.speed || 0
         if (move.cd) p.cooldown[id] = move.cd
+        if (move.buff) p.damageBuff = move.buff
         if (id === 'roll' && length) p.yaw += Math.atan2(x, -y)
         if (id === 'slash') {
           p.combo = p.chain ? p.combo % 3 + 1 : 1
@@ -150,7 +159,17 @@ export function step(game, inputs, dt) {
     if (p.stun || (p.y && p.action !== 'roll')) p.speed *= Math.exp(-6 * dt)
     if (move?.damage && p.strikes < (move.hits || 1) && p.elapsed >= (move.delay ?? .09) + p.strikes * .18) {
       p.strikes++
-      if (move.projectile) waves.push({ i, id:p.action, x:p.x, z:p.z, yaw:p.yaw, life:move.range / move.projectile })
+      if (move.projectile) {
+        const shots = move.shots ?? 1
+        for (let j = 0; j < shots; j++) {
+          const spread = (j - (shots - 1) / 2) * (move.spread ?? 0)
+          waves.push({
+            i, id:p.action, x:p.x, z:p.z, yaw:p.yaw + spread,
+            life:move.range / move.projectile,
+            lift:!!move.lift && p.strikes === (move.hits ?? 1)
+          })
+        }
+      }
       else strikes.push([p, players[1-i], p.action === 'slash' && p.combo === 3 ? { ...move, damage: 11, push: 13 } : move])
     }
     bound(p)
@@ -186,7 +205,8 @@ export function step(game, inputs, dt) {
   const contacts = strikes.filter(([p,foe,move]) => {
     const dx = foe.x-p.x, dz = foe.z-p.z
     const range = Math.hypot(dx,dz)
-    return range <= move.range && (move.radial || dx*Math.sin(p.yaw)-dz*Math.cos(p.yaw) > range*.42)
+    const forward = dx*Math.sin(p.yaw)-dz*Math.cos(p.yaw)
+    return range <= move.range && (move.radial || (move.arc ? forward > 0 : forward > range*.42))
   })
   for (const [p,foe,move] of contacts) hit(p,foe,move)
   if (contacts.length === 2) {
@@ -200,7 +220,7 @@ export function step(game, inputs, dt) {
     w.life -= dt
     const foe = players[1-w.i]
     if (Math.hypot(w.x-foe.x,w.z-foe.z) < 1.35 && foe.y < (w.id==='cyclone' ? 3.6 : 1.6)) {
-      hit(players[w.i],foe,move)
+      hit(players[w.i],foe,w.lift === !!move.lift ? move : { ...move, lift:w.lift ? move.lift : 0 })
       return false
     }
     return w.life > 0

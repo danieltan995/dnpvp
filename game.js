@@ -21,7 +21,7 @@ function prepare() {
     const select = document.createElement('select')
     select.ariaLabel = `Skill ${i+1}`
     for (const [key, skill] of Object.entries(skills))
-      select.add(new Option(`${skill.name} · ${skill.cd}s`,key))
+      select.add(new Option(`${skill.name}${skill.ultimate ? ' · ULTIMATE' : ''} · ${skill.cd}s`,key))
     select.value = id
     const info = document.createElement('small')
     info.textContent = skills[id].info

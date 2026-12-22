@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defaults, round, step, valid } from './combat.js'
+import { defaults, round, skills, step, valid } from './combat.js'
 
 function duel() {
   const game = round()
@@ -22,6 +22,65 @@ test('only six distinct known skills can be equipped', () => {
   assert.ok(!valid(defaults.slice(1)))
   assert.ok(!valid([...defaults.slice(1),'guard']))
   assert.ok(!valid([...defaults.slice(1),'slash']))
+})
+
+test('all active Swordsman skills and both ultimates are available in loadouts', () => {
+  const names = [
+    'Triple Slash', 'Forward Thrust', 'Hacking Stance', 'Moonlight Splitter',
+    'Eclipse', 'Parry Stance', 'Cyclone Slash', 'Courageous Shout',
+    'Crescent Cleave', 'Frenzied Charge', 'Luring Slice', 'Halfmoon Slash',
+    'Infinity Edge', 'Blade Storm'
+  ]
+  const entries = Object.entries(skills)
+  assert.deepEqual(names.filter(name => entries.some(([,skill]) => skill.name === name)), names)
+  assert.deepEqual(entries.filter(([,skill]) => skill.ultimate).map(([,skill]) => skill.name).sort(),
+    ['Blade Storm', 'Infinity Edge'])
+  for (const [id] of entries) {
+    const loadout = [id, ...defaults.filter(slot => slot !== id)].slice(0, 6)
+    assert.ok(valid(loadout), `${id} should be equipable`)
+  }
+})
+
+test('Halfmoon Slash covers its forward arc and Luring Slice pulls its target closer', () => {
+  const halfmoon = duel()
+  halfmoon.players[0].slots = ['halfmoon', ...defaults.slice(1)]
+  halfmoon.players[1].z = 2
+  advance(halfmoon, 20, {skill:0})
+  assert.equal(halfmoon.players[1].hp, 95)
+
+  const luring = duel()
+  luring.players[0].slots = ['luring', ...defaults.slice(1)]
+  luring.players[1].z = 0
+  advance(luring, 20, {skill:0})
+  assert.ok(luring.players[1].z > 0)
+  assert.equal(luring.players[1].hp, 97)
+})
+
+test('Courageous Shout empowers the next attack', () => {
+  const game = duel()
+  game.players[0].slots = ['shout', ...defaults.slice(1)]
+  advance(game, 1, {skill:0})
+  assert.equal(game.players[0].damageBuff, 6)
+  advance(game, 19)
+  advance(game, 8, {skill:'slash'})
+  assert.equal(game.players[1].hp, 100 - 7 / 8 * 1.25)
+})
+
+test('Blade Storm fires a ranged volley and launches with its final blast', () => {
+  const game = duel()
+  game.players[0].slots = ['storm', ...defaults.slice(1)]
+  advance(game, 40, {skill:0})
+  assert.ok(game.players[1].hits > 0)
+  assert.ok(game.players[1].y > 0)
+})
+
+test('Infinity Edge chains multiple hits while rushing forward', () => {
+  const game = duel()
+  game.players[0].slots = ['infinity', ...defaults.slice(1)]
+  game.players[1].z = 0
+  advance(game, 45, {skill:0})
+  assert.ok(game.players[1].hits >= 3)
+  assert.ok(game.players[0].z < 6)
 })
 
 test('custom slot fires a ranged wave once and respects cooldown', () => {

@@ -8,11 +8,18 @@ const motifs = {
   flurry: ['#ff774c','M5 40 Q12 14 48 5 Q22 17 5 40 M12 53 Q18 22 58 10 Q30 24 12 53 M24 59 Q31 33 60 22 Q39 37 24 59'],
   rise: ['#ffc85d','M32 3 L41 34 L32 28 L23 34 Z M29 31 L35 31 L32 61 Z M5 22 L24 39 L27 51 L13 42 L21 43 Z M59 22 L40 39 L37 51 L51 42 L43 43 Z'],
   charge: ['#68e8ff','M5 32 L33 25 L24 15 L61 31 L20 51 L32 37 Z M4 20 L23 22 L13 16 Z M3 44 L21 41 L12 48 Z'],
+  thrust: ['#68e8ff','M5 32 L36 27 L25 14 L61 31 L20 51 L32 37 Z M11 20 L25 23 L18 17 Z M8 44 L24 40 L17 47 Z'],
+  hacking: ['#ff7182','M7 12 L28 28 L55 7 L35 34 L58 53 L29 39 L8 58 L23 32 Z M31 5 L37 22 L54 29 L37 35 L31 52 L25 35 L8 29 L25 22 Z'],
+  shout: ['#d7b4ff','M32 4 L39 20 L57 12 L49 29 L63 34 L47 40 L55 57 L37 49 L32 64 L26 48 L8 56 L16 39 L2 33 L18 27 L10 10 L27 18 Z'],
+  crescent: ['#9d8dff','M48 6 A27 27 0 1 0 59 44 Q24 55 22 30 Q20 12 48 6 M40 15 L44 25 L54 28 L44 31 L40 41 L36 31 L26 28 L36 25 Z'],
+  luring: ['#ff9b75','M9 11 L18 17 L27 34 L51 15 L40 41 L59 50 L30 48 L16 59 L22 43 Z M10 31 L27 37 L13 44 Z'],
+  halfmoon: ['#a9c9ff','M8 46 A28 28 0 0 1 56 12 L50 20 A19 19 0 0 0 17 44 Z M16 50 L32 44 L48 50 L38 58 L31 53 L24 59 Z'],
+  infinity: ['#bd8aff','M8 32 C8 15 22 17 32 32 C42 47 56 49 56 32 C56 15 42 17 32 32 C22 47 8 49 8 32 Z M31 9 L36 25 L52 31 L36 37 L31 54 L26 37 L10 31 L26 25 Z'],
   spin: ['#bd8aff','M47 10 A22 22 0 1 0 52 50 A25 25 0 1 1 47 10 M32 14 L37 27 L58 32 L37 37 L32 50 L27 37 L6 32 L27 27 Z'],
   wave: ['#7daaff','M46 5 A28 28 0 1 0 59 43 Q19 53 24 24 Q28 11 46 5 M43 12 L46 24 L57 27 L46 30 L43 41 L40 30 L30 27 L40 24 Z'],
   guard: ['#65ebca','M32 4 L55 14 Q54 46 32 60 Q10 46 9 14 Z M32 11 L15 18 Q16 40 32 52 Q48 40 49 18 Z M32 15 L40 29 L32 46 L24 29 Z'],
   parry: ['#ffcc72','M7 10 L19 15 L43 41 L38 46 L12 21 Z M32 48 L46 34 L50 38 L36 52 Z M42 48 L48 42 L56 53 L53 56 Z M56 10 L51 22 L38 34 L32 28 L45 15 Z M26 35 L30 40 L13 55 L8 50 Z M31 2 L34 11 L42 13 L34 16 L31 25 L28 16 L20 13 L28 11 Z'],
-  storm: ['#ff88c0','M32 6 Q58 6 58 24 Q44 8 14 26 Z M58 29 Q57 55 38 58 Q55 42 36 14 Z M32 58 Q6 58 6 40 Q20 56 50 38 Z M6 35 Q7 9 26 6 Q9 22 28 50 Z M32 23 L39 32 L32 41 L25 32 Z'],
+  storm: ['#bd8aff','M32 4 L39 22 L58 12 L48 31 L62 38 L43 43 L52 60 L34 49 L25 63 L22 43 L4 50 L15 33 L2 22 L22 22 Z M32 19 L40 32 L32 45 L24 32 Z'],
   cleave: ['#ff5429','M55 3 L48 25 L28 41 L21 34 L37 13 Z M9 21 L43 55 L32 51 L13 32 Z M20 39 L25 44 L10 59 L5 54 Z M35 40 L58 33 L45 42 L59 49 Z'],
   roll: ['#c8b9f7','M54 21 Q33 1 16 24 Q4 47 33 57 Q7 58 7 34 Q9 4 45 9 Z M13 34 L38 29 L29 19 L59 34 L27 51 L38 39 Z']
 }
@@ -21,6 +28,7 @@ export function skillIcon(id) {
   const icon=document.createElement('canvas')
   icon.width=icon.height=112
   icon.className='skill-icon'
+  if (skills[id]?.ultimate) icon.classList.add('ultimate')
   icon.setAttribute('aria-hidden','true')
   const c=icon.getContext('2d')
   c.scale(1.75,1.75)
@@ -226,9 +234,13 @@ export function skillEffects(root,scene,aura,sword) {
   bladeLight.position.z=-1.96
   const impactRing=layer(root,new T.RingGeometry(.92,1,64),0xffeba5)
   const arcs=[ribbon(root,2.45,color),ribbon(root,2.75,'#ffcf68'),ribbon(root,3.2,'#ff87b7')]
-  const moon=ribbon(scene,2.63,motifs.wave[0])
-  const moonTail=ribbon(scene,2.42,'#9ceaff')
-  const moonStar=glint(scene)
+  const projectileFx=Array.from({length:8},()=>({
+    blade:ribbon(scene,2.63,'#ffffff'),
+    tail:ribbon(scene,2.42,'#ffffff'),
+    star:glint(scene)
+  }))
+  const courageAura=layer(root,new T.RingGeometry(.92,1.05,64),0xc5a0ff)
+  courageAura.rotation.x=-Math.PI/2
   const shield=seal(root,'guard')
   const parry=seal(root,'parry')
   const eclipse=seal(root,'spin')
@@ -260,30 +272,35 @@ export function skillEffects(root,scene,aura,sword) {
   const spark=new T.Object3D()
   const warmWhite=new T.Color(0xfff1c2)
   let lastHits=0,impact=-Infinity
-  return (p,projectile,cyclone,t,phase)=>{
+  return (p,projectiles,cyclone,t,phase)=>{
     drawTornado(cyclone,t)
     const id=p.action
     const move=skills[id]
     const storm=id==='storm'
     const spin=id==='spin'
     const rush=id==='charge'
+    const thrust=id==='thrust'
     const lift=id==='rise'
     const heavy=id==='cleave'
     const counter=id==='counter'
     const deflect=counter || id==='deflect'
     const normal=id==='slash'
     const flourish=id==='flurry'
+    const hacking=id==='hacking'
+    const infinity=id==='infinity'
+    const halfmoon=id==='halfmoon'
+    const shout=id==='shout'
     const hue=motifs[id]?.[0] || color
     trace(p,t,(normal || counter || !!move?.damage) && phase>=.1 && phase<.82)
     bladeLight.visible=(normal || !!move?.damage || counter || id==='parry') && phase<.85
     bladeLight.material.color.set(hue)
     bladeLight.material.rotation=phase*4
     bladeLight.scale.setScalar((normal ? .54 : .96)*Math.sin(phase*Math.PI))
-    const count=storm ? 3 : lift || counter ? 2 : 0
+    const count=storm ? 3 : lift || counter || hacking || infinity || halfmoon ? 2 : 0
     arcs.forEach((arc,i)=>{
       arc.visible=i<count && phase>0 && phase<1
       if (!arc.visible) return
-      const size=storm ? move.range-i*.42 : lift ? 2.1 : 2.85
+      const size=storm ? move.range-i*.42 : lift ? 2.1 : halfmoon ? 3.5 : 2.85
       arc.scale.setScalar(size*(.81+.19*Math.sin(phase*Math.PI)))
       arc.material.opacity=Math.min(1,Math.sin(phase*Math.PI)*1.7)
       arc.position.set(0,storm ? .34+i*.82+phase*.8 : 1.12,0)
@@ -306,15 +323,15 @@ export function skillEffects(root,scene,aura,sword) {
     }
     fangs.forEach((fang,i)=>{
       const beat=(p.elapsed-i*.18)/.38
-      fang.visible=flourish && beat>=0 && beat<1
+      fang.visible=(flourish || hacking || infinity) && beat>=0 && beat<1
       if(!fang.visible) return
       fang.position.set((i-1)*.83,1.02+i*.44,-.81-beat*1.45)
       fang.scale.set(.155,.105,1.38*Math.sin(beat*Math.PI))
       fang.material.opacity=1-beat
     })
     wind.forEach((streak,i)=>{
-      streak.visible=rush
-      if(!rush) return
+      streak.visible=rush || thrust
+      if(!rush && !thrust) return
       const length=(1.6+i*.35)*Math.sin(phase*Math.PI)
       streak.scale.set(.043,.061,length)
       streak.position.z=length-.76
@@ -335,6 +352,12 @@ export function skillEffects(root,scene,aura,sword) {
       shield.material.opacity=Math.min(1,(1-phase)*6)
       shield.rotation.z=.15*Math.sin(phase*6)
     }
+    courageAura.visible=shout || p.damageBuff>0
+    if(courageAura.visible) {
+      courageAura.position.y=.055
+      courageAura.scale.setScalar(shout ? 1.25+phase*1.2 : 1.55)
+      courageAura.material.opacity=shout ? .85*(1-phase) : .28
+    }
     parry.visible=id==='parry' || deflect
     if (parry.visible) {
       parry.position.set(0,1.34,-.85)
@@ -342,18 +365,25 @@ export function skillEffects(root,scene,aura,sword) {
       parry.scale.setScalar(deflect ? 1.9+phase*1.6 : 1.94)
       parry.material.opacity=deflect ? 1-phase : .85
     }
-    moon.visible=moonTail.visible=moonStar.visible=!!projectile
-    if(projectile) {
-      moon.position.set(projectile.x,1,projectile.z)
-      moon.rotation.set(0,-projectile.yaw,.16)
-      moon.scale.set(1.51,1,1.19)
-      moonTail.position.set(projectile.x-.32*Math.sin(projectile.yaw),1,projectile.z+.32*Math.cos(projectile.yaw))
-      moonTail.rotation.set(0,-projectile.yaw,-.22)
-      moonTail.scale.set(1.32,1,.97)
-      moonStar.position.copy(moon.position)
-      moonStar.scale.setScalar(1.58)
-      moonStar.material.rotation=t*.008
-    }
+    const visibleProjectiles=projectiles.slice(-projectileFx.length)
+    projectileFx.forEach((fx,i)=>{
+      const wave=visibleProjectiles[i]
+      fx.blade.visible=fx.tail.visible=fx.star.visible=!!wave
+      if(!wave) return
+      const projectileHue=motifs[wave.id]?.[0] || motifs.wave[0]
+      fx.blade.position.set(wave.x,1,wave.z)
+      fx.blade.rotation.set(0,-wave.yaw,.16)
+      fx.blade.scale.set(1.51,1,1.19)
+      fx.blade.material.color.set(projectileHue)
+      fx.tail.position.set(wave.x-.32*Math.sin(wave.yaw),1,wave.z+.32*Math.cos(wave.yaw))
+      fx.tail.rotation.set(0,-wave.yaw,-.22)
+      fx.tail.scale.set(1.32,1,.97)
+      fx.tail.material.color.set(projectileHue)
+      fx.star.position.copy(fx.blade.position)
+      fx.star.scale.setScalar(1.58)
+      fx.star.material.color.set(projectileHue)
+      fx.star.material.rotation=t*.008
+    })
     if(p.hits>lastHits) impact=t
     lastHits=p.hits
     const burst=(t-impact)/315
@@ -390,7 +420,7 @@ export function skillEffects(root,scene,aura,sword) {
       } else if (lift) {
         spark.position.set(Math.cos(a)*r,f*3.7,-1.7+Math.sin(a)*r)
         spark.rotation.z=.17
-      } else if (flourish || id==='wave' || id==='guard') {
+      } else if (flourish || hacking || infinity || id==='wave' || id==='crescent' || id==='guard') {
         spark.position.set(Math.cos(a)*1.26,1.35+Math.sin(a)*1.22,-.74-f*.95)
       } else if(rush || id==='roll') {
         spark.position.z=f*3.8

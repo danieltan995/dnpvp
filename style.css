@@ -63,6 +63,8 @@ h2 { text-align:center; margin:0 0 22px; font:30px Georgia,serif }
 #bar div { position:relative; width:min(11.7vw,112px); background:linear-gradient(#382744d9,#110d22f5); border:1px solid #eeb575; border-radius:12px 12px 3px 3px; text-align:center; padding:3px 0 7px; font:bold min(1.35vw,14px) Georgia; box-shadow:inset 0 0 0 3px #191028,0 3px 9px #140e234d }
 #bar b { position:absolute; left:4px; top:3px; z-index:1; font:bold min(1.55vw,15px) monospace; color:#ffdf99; background:#140e23cf; padding:1px 4px; border-radius:5px }
 #bar .skill-icon { display:block; margin:0 auto 3px; width:min(8vw,7vh,60px) }
+#bar .skill-icon.ultimate { filter:drop-shadow(0 0 7px #bd8aff) }
+#slots .skill-icon.ultimate { filter:drop-shadow(0 0 6px #bd8aff) }
 #bar .cool { color:#aaa0bd; border-color:#665b7a }
 #bar .cool .skill-icon { filter:grayscale(.8) brightness(.55) }
 #bar .cool b { left:50%; top:31%; transform:translateX(-50%); color:white }
@@ -72,7 +74,7 @@ h2 { text-align:center; margin:0 0 22px; font:30px Georgia,serif }
 #slots .skill-icon { grid-column:2; grid-row:1 / 3; width:46px }
 #slots small { grid-column:3 }
 select { font:inherit; color:#fff1ce; background:#29233d; border:1px solid #846447; padding:5px }
-#loadout { padding:22px 30px }
+#loadout { padding:22px 30px; max-height:90vh; overflow-y:auto }
 #loadout p { margin:10px 0 }
 #loadout h2 { margin-bottom:5px }
 @media(max-aspect-ratio:1/1) {
