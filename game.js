@@ -83,7 +83,7 @@ function send(type, data = {}) {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type, ...data }))
 }
 function connect() {
-  socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`)
+  socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`)
   socket.onopen = () => {
     $('#status').textContent = 'Server online'
     $('#status').classList.add('online')
