@@ -4,7 +4,7 @@ import { defaults, round, step, valid } from './combat.js'
 
 function duel() {
   const game = round()
-  game.time = 90
+  game.countdown = 0
   game.players[1].z = 4
   return game
 }
@@ -26,10 +26,10 @@ test('only six distinct known skills can be equipped', () => {
 
 test('custom slot fires a ranged wave once and respects cooldown', () => {
   const game = round([['wave',...defaults.filter(id => id !== 'wave')],defaults])
-  game.time = 90
+  game.countdown = 0
   advance(game,30,{skill:0})
   advance(game,30,{skill:0})
-  assert.equal(game.players[1].hp,98.5)
+  assert.equal(game.players[1].hp,97)
 })
 
 function cycloneDuel() {
@@ -83,7 +83,7 @@ test('a directional dodge escapes Cyclone midair and allows a counterattack', ()
   assert.ok(rival.x < -4)
   advance(game,6,{}, {skill:4,yaw:Math.atan2(caster.x-rival.x,rival.z-caster.z)})
   advance(game,12)
-  assert.equal(caster.hp,98.5)
+  assert.equal(caster.hp,97)
 })
 
 test('ground stun can be dodged but a dodge on cooldown cannot break a combo', () => {
@@ -123,7 +123,7 @@ test('a head-on trade interrupts both streaks equally', () => {
 test('Flash Drive stops in front of a Cyclone launch and connects the follow-up skills', () => {
   for (const distance of [2,4,5,7,8]) {
     const game = round([['cyclone','charge','flurry','cleave','guard','wave'],defaults])
-    game.time = 90
+    game.countdown = 0
     const [caster,rival] = game.players
     rival.z = caster.z-distance
     let next = 0
@@ -131,7 +131,7 @@ test('Flash Drive stops in front of a Cyclone launch and connects the follow-up 
       advance(game,1,!caster.action && next<4 ? {skill:next++} : {})
       assert.ok(caster.z>rival.z, `passed through target at distance ${distance}`)
     }
-    assert.equal(rival.hp,91.375)
+    assert.equal(rival.hp,82.75)
     assert.equal(caster.streak,6)
   }
 })
@@ -186,13 +186,13 @@ test('launcher allows airborne follow-up', () => {
   advance(game,18,{skill:1})
   advance(game,6,{skill:'slash'})
   assert.ok(game.players[1].y > 0)
-  assert.equal(game.players[1].hp,97.625)
+  assert.equal(game.players[1].hp,96.125)
 })
 
 test('a guard counters a melee strike', () => {
   const game = duel()
   advance(game,8,{skill:5},{skill:'slash'})
-  assert.deepEqual(game.players.map(p=>p.hp),[100,98.125])
+  assert.deepEqual(game.players.map(p=>p.hp),[100,96.25])
 })
 
 test('basic parry blocks one melee hit without an equipped counter', () => {
@@ -209,14 +209,14 @@ test('automatic Riposte shares its cooldown but leaves basic parry available', (
   const [me,rival] = game.players
   advance(game,6,{skill:'parry'},{skill:'slash'})
   assert.equal(me.action,'counter')
-  assert.equal(rival.hp,98.125)
+  assert.equal(rival.hp,96.25)
   advance(game,60)
   advance(game,1,{skill:5})
   assert.equal(me.action,'')
   rival.z = me.z-2
   advance(game,6,{skill:'parry'},{skill:'slash'})
   assert.equal(me.action,'deflect')
-  assert.deepEqual([me.hp,rival.hp],[100,98.125])
+  assert.deepEqual([me.hp,rival.hp],[100,96.25])
 })
 
 test('missing a parry does not consume Riposte, and late attacks land', () => {
@@ -233,7 +233,7 @@ test('a ready skill interrupts slash windup before normal damage lands', () => {
   advance(game,1,{skill:0})
   assert.equal(game.players[0].action,'flurry')
   advance(game,30)
-  assert.equal(game.players[1].hp,97.75)
+  assert.equal(game.players[1].hp,95.5)
 })
 
 test('a skill replaces a queued slash even under repeated clicks', () => {
@@ -246,7 +246,7 @@ test('a skill replaces a queued slash even under repeated clicks', () => {
   for (let i=0;i<12;i++) advance(game,1,{skill:'slash'})
   advance(game,12)
   assert.equal(caster.action,'')
-  assert.equal(rival.hp,97.625)
+  assert.equal(rival.hp,96.125)
 })
 
 test('a skill on cooldown does not cancel a normal attack', () => {
@@ -268,21 +268,16 @@ test('clicks during recovery queue the return cut and overhead finisher only onc
   assert.equal(game.players[0].action,'')
 })
 
-test('sustained mixed attacks take about 30 seconds to knock out an undefended rival', () => {
-  const game = duel()
-  const [caster,rival] = game.players
-  caster.slots = ['cyclone','charge','flurry','cleave','rise','storm']
-  const ranges = [17,7,2.6,4,2.8,3.3]
-  while (game.phase !== 'over') {
-    const distance = Math.hypot(rival.x-caster.x,caster.z-rival.z)
-    const yaw = Math.atan2(rival.x-caster.x,caster.z-rival.z)
-    const slot = caster.slots.findIndex((id,i) => !caster.cooldown[id] && distance < ranges[i])
-    const skill = slot >= 0 && !caster.action ? slot : distance < 2.5 ? 'slash' : null
-    advance(game,1,{yaw,skill,y:distance > 1.6 ? -1 : 0})
-  }
-  assert.equal(rival.hp,0)
-  const seconds = 90-game.time
-  assert.ok(seconds >= 30 && seconds <= 35, `knockout took ${seconds}s`)
+test('duels keep the opening countdown and continue past 90 seconds until knockout', () => {
+  const game = round()
+  game.players[1].hp = 2
+  advance(game,119,{skill:4})
+  assert.equal(game.phase,'countdown')
+  advance(game,4000)
+  assert.equal(game.phase,'fight')
+  advance(game,30,{skill:4})
+  assert.equal(game.phase,'over')
+  assert.equal(game.winner,0)
 })
 
 test('simultaneous knockouts are a draw', () => {

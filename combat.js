@@ -13,20 +13,20 @@ export const defaults = Object.keys(skills).slice(0, 6)
 export const valid = slots => Array.isArray(slots) && slots.length === 6 && new Set(slots).size === 6 &&
   slots.every(id => typeof id === 'string' && Object.hasOwn(skills, id))
 export const radius = 15
-// Keep relative hit strengths while targeting ~30 seconds of sustained pressure at 100 HP.
-const damageScale = 1 / 8
+const skillDamageScale = 1 / 4
+const normalDamageScale = 1 / 8
 const separation = 1.15
 export const moves = {
   ...skills,
   parry: { duration: .32, cd: 1.4 },
   deflect: { duration: .16 },
   counter: { duration: .32 },
-  slash: { duration: .32, damage: 7, range: 2.9, speed: 2 },
+  slash: { duration: .32, damage: 7, damageScale: normalDamageScale, range: 2.9, speed: 2 },
   roll: { duration: .42, cd: 1.6, speed: 12 }
 }
 export function round(loadouts = [defaults, defaults]) {
   return {
-    time: 93, phase: 'countdown', waves: [],
+    countdown: 3, phase: 'countdown', waves: [],
     players: loadouts.map((slots, i) => ({
       x: 0, z: i ? -6 : 6, y: 0, vy: 0, yaw: i * Math.PI, slots,
       hp: 100, stun: 0, cooldown: {}, action: '', elapsed: 0, strikes: 0,
@@ -59,7 +59,7 @@ function hit(p, foe, move) {
   p.streak++
   p.streakTime = 1.15
   foe.streak = foe.streakTime = 0
-  foe.hp = Math.max(0, foe.hp - move.damage * damageScale)
+  foe.hp = Math.max(0, foe.hp - move.damage * (move.damageScale ?? skillDamageScale))
   foe.action = ''
   foe.jumping = false
   foe.strafe = foe.forward = 0
@@ -78,9 +78,11 @@ function hit(p, foe, move) {
 }
 export function step(game, inputs, dt) {
   if (game.phase === 'over') return
-  game.time = Math.max(0, game.time - dt)
-  if (game.time > 90) return
-  game.phase = 'fight'
+  if (game.phase === 'countdown') {
+    game.countdown = Math.max(0, game.countdown - dt)
+    if (game.countdown > 0) return
+    game.phase = 'fight'
+  }
   const { players, waves } = game
   const strikes = []
   players.forEach((p, i) => {
@@ -203,7 +205,7 @@ export function step(game, inputs, dt) {
     }
     return w.life > 0
   })
-  if (!game.time || !a.hp || !b.hp) {
+  if (!a.hp || !b.hp) {
     game.phase = 'over'
     game.winner = a.hp === b.hp ? -1 : Number(b.hp > a.hp)
   }

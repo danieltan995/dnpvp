@@ -54,7 +54,6 @@ h2 { text-align:center; margin:0 0 22px; font:30px Georgia,serif }
 #health,#bar { position:absolute; display:flex; justify-content:center; align-items:center; left:0; right:0; gap:1vw }
 #health { top:3%; font:bold 16px Georgia }
 #health div { width:36%; border:2px solid #efc48c; padding:5px; text-align:center; background:linear-gradient(90deg,var(--color) var(--hp),#17122a var(--hp)) }
-#health b { font-size:32px; width:65px; text-align:center }
 #aim,#prompt { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:24px }
 #prompt { top:31%; font:bold clamp(15px,2vw,24px) Georgia; text-align:center }
 #bar { bottom:4%; gap:.45vw }

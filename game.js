@@ -108,6 +108,7 @@ function connect() {
       case 'left': lobby(msg.opponent ? 'Opponent left the room.' : ''); break
       case 'prepare': prepare(); break
       case 'start':
+        aimHintUntil = performance.now()+8000
         seat = msg.index
         match = msg.game
         keys.clear()
@@ -190,6 +191,7 @@ document.onpointerlockchange = () => {
   resetKeys()
 }
 let fallback = !$('#battle').requestPointerLock
+let aimHintUntil = 0
 document.onpointerlockerror = () => { fallback = true }
 $('#battle').oncontextmenu = e => e.preventDefault()
 $('#battle').onmousedown = e => {
@@ -224,18 +226,16 @@ function drawBattle(t,delta) {
   if (turning) input()
   arena.draw(match,seat,yaw,pitch,t)
   const me=match.players[seat]
-  const timer = Math.min(90,Math.ceil(match.time))
-  $('#health b').textContent = timer
   $('#combo').textContent=me.streak>=2 ? `${me.streak} HITS` : ''
   $('#escape').hidden=match.phase!=='fight' || !canEscape(me)
   ;[me,match.players[1-seat]].forEach((p,i) => {
-    const cell = $('#health').children[i*2]
+    const cell = $('#health').children[i]
     cell.style.setProperty('--color',match.players.indexOf(p) ? '#157099' : '#ae362b')
     cell.style.setProperty('--hp',p.hp+'%')
     cell.textContent = `${i?'RIVAL':'YOU'} · ${Math.round(p.hp * 10) / 10} HP`
   })
-  $('#prompt').textContent = match.phase==='countdown' ? `Duel starts in ${Math.ceil(match.time-90)}` :
-    document.pointerLockElement ? '' : fallback ? (timer>85?'Aim with mouse · turn at screen edges':'') : 'Click to capture mouse'
+  $('#prompt').textContent = match.phase==='countdown' ? `Duel starts in ${Math.ceil(match.countdown)}` :
+    document.pointerLockElement ? '' : fallback ? (performance.now()<aimHintUntil?'Aim with mouse · turn at screen edges':'') : 'Click to capture mouse'
   hotbar().forEach((id,i) => {
     const cd=me.cooldown[id]
     const cell=$('#bar').children[i]
