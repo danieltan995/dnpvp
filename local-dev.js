@@ -18,7 +18,7 @@ server.on('request', async (req, res) => {
     const data = await readFile(new URL(source, import.meta.url))
     res.writeHead(200, { 'Content-Type': types[extname(name)] }).end(data)
   } catch (error) {
-    console.error(error)
+    console.error(`Failed to serve ${name}`, error)
     res.writeHead(500).end('Cannot load game resource')
   }
 })
